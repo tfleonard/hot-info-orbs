@@ -1,17 +1,21 @@
+#include "BootEyes.h" // ScreenGuard and end() are no-ops without BOOT_EYES
 #include "Button.h"
 #include "DeviceLogStore.h"
 #include "GlobalTime.h"
 #include "InfoPage.h"
+#include "LidPalette.h"
 #include "OtaUpdater.h"
 #include "PageLock.h"
 #include "ScreenManager.h"
 #include "Settings.h"
 #include "SettingsPage.h"
 #include "TimeSyncWatch.h"
+#include "UtcTime.h"
 #include "Utils.h"
 #include "WidgetSet.h"
 #include "clockwidget/ClockWidget.h"
 #include "config_helper.h"
+#include "hamwidget/HamWidget.h"
 #include "icons.h"
 #include "mqttwidget/MQTTWidget.h"
 #include "weatherwidget/AmbientSource.h"
@@ -23,8 +27,6 @@
 #include "wifiwidget/WifiWidget.h"
 #include <Arduino.h>
 #include <LittleFS.h>
-#include "BootEyes.h" // ScreenGuard and end() are no-ops without BOOT_EYES
-#include "LidPalette.h"
 
 #ifdef STOCK_TICKER_LIST
     #include "stockwidget/StockWidget.h"
@@ -32,7 +34,9 @@
 #ifdef PARQET_PORTFOLIO_ID
     #include "parqetwidget/ParqetWidget.h"
 #endif
-
+// tfl
+#include "UtcTime.h"
+//
 TFT_eSPI tft = TFT_eSPI();
 
 unsigned long m_widgetCycleDelay = 0; // ms between automatic widget changes, 0 = off; set from Settings in setup()
@@ -43,6 +47,9 @@ Button buttonOK(BUTTON_OK);
 Button buttonRight(BUTTON_RIGHT);
 
 GlobalTime *globalTime; // Initialize the global time
+// tf;
+UtcTime *utcTime;
+//
 devlog::TimeSyncWatch s_timeSync; // logs a missing or overdue time sync (issue #52)
 devlog::SyncKick s_syncKick; // asks again every 15 s while there is no real time
 uint32_t s_syncsSeen = 0; // time syncs the pages have been told about
@@ -166,7 +173,7 @@ void setup() {
     uint32_t used = ESP.getSketchSize(), slot = ESP.getFreeSketchSpace();
     if (slot > 0) {
         char line[32];
-        snprintf(line, sizeof(line), "Flash %u%%", (unsigned)((used * 100ULL + slot / 2) / slot));
+        snprintf(line, sizeof(line), "Flash %u%%", (unsigned) ((used * 100ULL + slot / 2) / slot));
         sm->drawCenterString(line, ScreenCenterX, ScreenCenterY + 45, 22);
         unsigned u = used / 1024, t = slot / 1024; // KB; under 10,000 on any 4-16 MB part
         snprintf(line, sizeof(line), "%u,%03u / %u,%03u KB", u / 1000, u % 1000, t / 1000, t % 1000);
@@ -239,7 +246,9 @@ void setup() {
     widgetSet->setLoadingOnLastOrb(s_eyesShowing);
 
     globalTime = GlobalTime::getInstance();
-
+    // tfl
+    utcTime = UtcTime::getInstance();
+    //
     ClockWidget *clock = new ClockWidget(*sm);
     widgetSet->add(clock);
     widgetSet->setClockPage(clock); // for "Clock only when WiFi is out"
@@ -251,6 +260,7 @@ void setup() {
         widgetSet->add(new StockWidget(*sm));
     }
 #endif
+
     bool stationPages = false;
     // One weather page per station (Tempest or Ambient, issue #51), plus
     // Visual Crossing for the location whenever a VC key is set (a third
@@ -286,6 +296,13 @@ void setup() {
 #ifdef WEB_DATA_STOCK_WIDGET_URL
     widgetSet->add(new WebDataWidget(*sm, WEB_DATA_STOCK_WIDGET_URL, "WebData"));
 #endif
+
+// tfl  start ham radio widget
+#ifdef HAM_BAND_FILTER
+    widgetSet->add(new HamWidget(*sm));
+#endif
+    //
+
     // Two MQTT pages. Page 2 shares page 1's broker connection unless it names its own.
     const MqttPlan mp = mqttPlan(cp.mqhost, cp.mqt, cp.mqsetup, cp.mq2same, cp.mq2host, cp.mq2t);
     if (mp.page1 || (mp.page2 && !mp.page2OwnBroker)) {
@@ -465,6 +482,9 @@ void loop() {
         wifiWidget->roamIfWeak();
         wifiWidget->rejoinIfDown();
         globalTime->updateTime();
+        // tfl
+        utcTime->updateTime();
+        //
         DeviceLog::clock(globalTime->getUnixEpoch());
         {
             const std::string news =

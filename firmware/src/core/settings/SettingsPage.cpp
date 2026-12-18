@@ -1,21 +1,21 @@
 #include "SettingsPage.h"
 
 #include "DeviceLogStore.h"
+#include "IrisPalette.h"
+#include "LidPalette.h"
 #include "SettingsValidation.h"
 #include "TimeZones.h"
 #include "UpdateCheck.h"
-#include "IrisPalette.h"
-#include "LidPalette.h"
-#include "weatherwidget/StationStatus.h"
-#include "weatherwidget/StationTypes.h"
-#include "mqttwidget/MqttFeed.h"
-#include "webdatawidget/WebDataWidget.h"
-#include "wifiwidget/WifiWidget.h"
 #include "Utils.h"
 #include "build_id.h"
 #include "clockwidget/ClockWidget.h"
 #include "config_helper.h"
 #include "icons.h"
+#include "mqttwidget/MqttFeed.h"
+#include "weatherwidget/StationStatus.h"
+#include "weatherwidget/StationTypes.h"
+#include "webdatawidget/WebDataWidget.h"
+#include "wifiwidget/WifiWidget.h"
 #include <LittleFS.h>
 #include <WiFi.h>
 
@@ -85,6 +85,11 @@ static String contents() {
 #ifdef STOCK_TICKER_LIST
     h += "<a href='#stocks'>Stocks</a>";
 #endif
+// tfl
+#ifdef HAM_BAND_FILTER
+    h += "<a href='#ham'>Ham Spots Filters</a>";
+#endif
+    //
     h += "<a href='#dimtimes'>Dim times</a><a href='#offtimes'>Screens-off times</a>";
 #ifdef BOOT_EYES
     h += "<a href='#eyes'>Start-up eyes</a>";
@@ -143,7 +148,8 @@ static String stationStatusLine(int slot) {
         return hint("&#9888; Not fetched since start-up.");
     }
     uint32_t mins = (millis() - st.at) / 60000;
-    String when = mins == 0 ? String("under a minute ago") : mins < 120 ? String(mins) + " min ago" : String(mins / 60) + " h ago";
+    String when = mins == 0 ? String("under a minute ago") : mins < 120 ? String(mins) + " min ago"
+                                                                        : String(mins / 60) + " h ago";
     String line = String(st.ok ? "&#10004; " : "&#10006; ") + "Last fetch " + when + ", took " + String(st.ms / 1000.0, 1) +
                   " s, free heap " + String(st.freeHeap / 1024) + " KB";
     if (st.ok && st.station.length()) {
@@ -183,7 +189,7 @@ static String stationRow(int slot, int type, uint32_t id, const std::string &mac
     h += "<div id='" + macKey + "-row'><label for='" + macKey + "'>Station " + n + " " + am.idLabel + "</label><input type='text' id='" +
          macKey + "' name='" + macKey + "' value='" + esc(mac) + "' autocomplete='off'>";
     h += hint(String(am.idHint) + " Blank = the account's only station (with several, this page names them). "
-              "Blank MAC and blank label = no page.") +
+                                  "Blank MAC and blank label = no page.") +
          errorLine(errors, macKey.c_str()) + "</div>";
     const String label = "Station " + n + " label (16 characters)";
     h += textField(lblKey.c_str(), label.c_str(), lbl, defLbl, "", errors);
@@ -205,7 +211,8 @@ static const char *STATION_JS = "<script>(()=>{const f=s=>{const a=s.value==='1'
 
 static String ago(uint32_t at) {
     uint32_t mins = (millis() - at) / 60000;
-    return mins == 0 ? String("under a minute ago") : mins < 120 ? String(mins) + " min ago" : String(mins / 60) + " h ago";
+    return mins == 0 ? String("under a minute ago") : mins < 120 ? String(mins) + " min ago"
+                                                                 : String(mins / 60) + " h ago";
 }
 
 static String webDataStatusLine() {
@@ -333,9 +340,9 @@ static String colorField(const char *key, const char *label, uint16_t value, uin
 
 static const char *faceName(int face) {
     switch (face) {
-    case (int)ClockType::NIXIE:
+    case (int) ClockType::NIXIE:
         return "Nixie";
-    case (int)ClockType::CUSTOM:
+    case (int) ClockType::CUSTOM:
         return "Custom";
     default:
         return "Normal (LED digits)";
@@ -343,8 +350,8 @@ static const char *faceName(int face) {
 }
 
 static bool faceCompiledIn(int face) {
-    return face == (int)ClockType::NORMAL || (face == (int)ClockType::NIXIE && USE_CLOCK_NIXIE) ||
-           (face == (int)ClockType::CUSTOM && USE_CLOCK_CUSTOM);
+    return face == (int) ClockType::NORMAL || (face == (int) ClockType::NIXIE && USE_CLOCK_NIXIE) ||
+           (face == (int) ClockType::CUSTOM && USE_CLOCK_CUSTOM);
 }
 
 // --- page ---------------------------------------------------------------------
@@ -391,7 +398,9 @@ String SettingsPage::renderForm(const SettingsValues &v, const Errors &errors, c
     {
         // Glyph as well as the number. Rule-of-thumb bands, not measured on the orb
         const int rssi = WiFi.RSSI();
-        h += String(rssi >= -65 ? "&#10004;" : rssi >= -75 ? "&#9888;" : "&#10006;") + " WiFi " + String(rssi) + " dBm on access point " +
+        h += String(rssi >= -65 ? "&#10004;" : rssi >= -75 ? "&#9888;"
+                                                           : "&#10006;") +
+             " WiFi " + String(rssi) + " dBm on access point " +
              WiFi.BSSIDstr() + ", channel " + String(WiFi.channel()) + ".<br>";
         const String outage = WifiWidget::lastOutageNote();
         if (outage.length()) {
@@ -454,7 +463,7 @@ String SettingsPage::renderForm(const SettingsValues &v, const Errors &errors, c
     h += "<fieldset id='name'><legend>Name on the network</legend>";
     h += textField("host", "Name (letters, digits and dashes)", v.host, d.host,
                    ". This set answers at <b>http://" + esc(v.host) + ".local/settings</b>, and your router lists it by this name. "
-                   "With more than one set, give each its own: two sets with one name take turns answering to it.",
+                                                                      "With more than one set, give each its own: two sets with one name take turns answering to it.",
                    errors);
     h += "</fieldset>";
 
@@ -519,7 +528,7 @@ String SettingsPage::renderForm(const SettingsValues &v, const Errors &errors, c
 
     h += "<fieldset id='clock'><legend>Clock</legend>";
     h += "<label for='face'>Clock face</label><select id='face' name='face'>";
-    for (int f = 0; f <= (int)ClockType::CUSTOM; f++) {
+    for (int f = 0; f <= (int) ClockType::CUSTOM; f++) {
         if (faceCompiledIn(f)) {
             h += option(String(f), faceName(f), f == v.face);
         }
@@ -542,6 +551,13 @@ String SettingsPage::renderForm(const SettingsValues &v, const Errors &errors, c
     h += "<fieldset id='stocks'><legend>Stocks</legend>";
     h += textField("tickers", "Tickers, comma-separated (1 to 5, one per orb)", v.tickers, d.tickers,
                    ". Crypto as BTC/USD; add &amp;country=Canada to pick an exchange.", errors);
+    h += "</fieldset>";
+#endif
+
+#ifdef HAM_BAND_FILTER
+    h += "<fieldset id='ham'><legend>Ham Spot Filters</legend>";
+    h += textField("hambands", "Band, comma-separated list of either 'ALL' or Wavelength followed by M (ALL,40M,20M etc)", v.hambands, d.hambands, "", errors);
+    h += textField("hammodes", "Mode, comma-separated list of either 'ALL' or one of three modes (ALL,CW,SSB,DIGI)", v.hammodes, d.hammodes, "", errors);
     h += "</fieldset>";
 #endif
 
@@ -568,9 +584,8 @@ String SettingsPage::renderForm(const SettingsValues &v, const Errors &errors, c
         h += option(String(i), lids::kStyles[i].name, v.lids == i);
     }
     h += option(String(lids::kDemo), "Demo: show each in turn", v.lids == lids::kDemo);
-    h += "</select>" + hint(String("Default: ") + lids::kStyles[lids::kDefault].name +
-                            ". The demo plays a whole wake-up in each style, its name on orb 5, and stays on the eyes "
-                            "until you pick a style here (it plays even with Waking eyes Off).") +
+    h += "</select>" + hint(String("Default: ") + lids::kStyles[lids::kDefault].name + ". The demo plays a whole wake-up in each style, its name on orb 5, and stays on the eyes "
+                                                                                       "until you pick a style here (it plays even with Waking eyes Off).") +
          errorLine(errors, "lids");
     h += boolSelect("lashes", "Eyelashes", v.lashes, d.lashes, "Off", "On", errors);
     h += "<label for='iris'>Iris</label><select id='iris' name='iris'>";
@@ -578,7 +593,7 @@ String SettingsPage::renderForm(const SettingsValues &v, const Errors &errors, c
         h += option(String(i), iriscolor::kIrises[i].name, v.iris == i);
     }
     h += "</select>" + hint(String("Default: ") + iriscolor::kIrises[iriscolor::kDefault].name + ". Eyelashes and iris apply to the demo too. "
-                                     "Night King: pick it for both lids and iris, eyelashes off.") +
+                                                                                                 "Night King: pick it for both lids and iris, eyelashes off.") +
          errorLine(errors, "iris");
     h += "</fieldset>";
 #endif
@@ -604,7 +619,8 @@ String SettingsPage::renderForm(const SettingsValues &v, const Errors &errors, c
          esc(sv::maskUrl(wdurlLost ? stored.wdurl : v.wdurl)) + "'>";
     h += hint("Blank = no page. http:// or https://. Only the part after ? is hidden here, so put keys there: leave it as shown to keep it. "
               "A key in the path or as user:pass@ shows in full. "
-              "Default: " + (d.wdurl.empty() ? String("none") : esc(sv::maskUrl(d.wdurl)))) +
+              "Default: " +
+              (d.wdurl.empty() ? String("none") : esc(sv::maskUrl(d.wdurl)))) +
          errorLine(errors, "wdurl");
     if (wdurlLost && !errors.count("wdurl")) {
         h += "<div class='err'>&#9888; Not saved: type the address again.</div>";
@@ -718,6 +734,18 @@ void SettingsPage::handlePost() {
         errors["tickers"] = err;
     }
 #endif
+
+#ifdef HAM_BAND_FILTER
+    if (has("hambands") && !sv::validateHamBands(argStr(s, "hambands"), v.hambands, err)) {
+        errors["hambands"] = err;
+    }
+#endif
+#ifdef HAM_MODE_FILTER
+    if (has("hammodes") && !sv::validateHamModes(argStr(s, "hammodes"), v.hammodes, err)) {
+        errors["hammodes"] = err;
+    }
+#endif
+
     if (has("wxkey")) {
         const std::string stored = v.wxkey;
         if (!sv::parseApiKey(argStr(s, "wxkey"), stored, v.wxkey, err)) {
@@ -865,7 +893,7 @@ void SettingsPage::handlePost() {
             }
         }
     };
-    auto readRows = [&](const char *pre, std::string (&t)[5], std::string (&l)[5], std::string (&u)[5]) {
+    auto readRows = [&](const char *pre, std::string(&t)[5], std::string(&l)[5], std::string(&u)[5]) {
         for (int i = 0; i < 5; i++) {
             char k[8];
             String orb = "Orb " + String(i + 1) + " ";
@@ -912,7 +940,7 @@ void SettingsPage::handlePost() {
     }
 
     if (!errors.empty()) {
-        String banner = "<div class='banner err'>&#10006; Not saved &mdash; " + String((unsigned)errors.size()) +
+        String banner = "<div class='banner err'>&#10006; Not saved &mdash; " + String((unsigned) errors.size()) +
                         (errors.size() == 1 ? " field needs" : " fields need") + " fixing. Nothing was changed.</div>";
         s.send(400, "text/html", renderForm(v, errors, banner));
         return;
@@ -1053,7 +1081,7 @@ void SettingsPage::handleBootUploadDone() {
         m_uploadError = "No picture was received.";
     }
     if (m_uploadError.isEmpty()) {
-        uint8_t *buf = (uint8_t *)malloc(HEADER_CHECK);
+        uint8_t *buf = (uint8_t *) malloc(HEADER_CHECK);
         File f = LittleFS.open(BOOT_TMP, "r");
         size_t n = (buf && f) ? f.read(buf, HEADER_CHECK) : 0;
         f.close();
@@ -1075,7 +1103,7 @@ void SettingsPage::handleBootUploadDone() {
         s.send(500, "text/plain", "Could not store the picture.");
         return;
     }
-    s.send(200, "text/plain", "Saved (" + String((unsigned)(m_uploadSize / 1024)) + " KB). The orbs are restarting to show it.");
+    s.send(200, "text/plain", "Saved (" + String((unsigned) (m_uploadSize / 1024)) + " KB). The orbs are restarting to show it.");
     delay(1000);
     DeviceLog::beforeRestart("new start-up picture");
     ESP.restart();
@@ -1103,7 +1131,7 @@ void SettingsPage::handleBootGet() {
         f.close();
         return;
     }
-    s.send_P(200, "image/jpeg", (const char *)logo_start, logo_end - logo_start);
+    s.send_P(200, "image/jpeg", (const char *) logo_start, logo_end - logo_start);
 }
 
 void SettingsPage::sendRestarting(const String &what, const std::string &newHost) {
@@ -1115,7 +1143,7 @@ void SettingsPage::sendRestarting(const String &what, const std::string &newHost
         const String here = m_ota.server().hostHeader();
         bool byName = false;
         for (unsigned i = 0; i < here.length(); i++) {
-            byName = byName || isalpha((unsigned char)here[i]);
+            byName = byName || isalpha((unsigned char) here[i]);
         }
         const String fresh = "http://" + esc(newHost) + ".local/settings";
         note = " Its name is now <b>" + esc(newHost) + "</b>: " +

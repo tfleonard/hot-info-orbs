@@ -12,7 +12,9 @@
 struct SettingsValues {
     std::string host; // network name: <host>.local and the DHCP hostname (issue #72); default OTA_HOSTNAME
     int cycle; // seconds per widget, 0 = no auto-rotate
-    std::string tickers; // "SPY,QQQ" - normalized, 1..5
+    std::string tickers; // "SPY,QQQ" - normalized, 1..5"
+    std::string hambands; // "20M,40M"
+    std::string hammodes; // "cw,SSB"
     std::string wxloc; // weather location as typed, NOT url-encoded
     bool wxmetric;
     bool wxdark;
@@ -89,7 +91,7 @@ struct SettingsValues {
 #endif
 
 class Settings {
-  public:
+public:
     static void load(); // once, first thing in setup()
     static const SettingsValues &get();
     static SettingsValues defaults(); // from config.h
@@ -102,7 +104,7 @@ class Settings {
     static void saveFaceSoon(int face);
     static void tick();
 
-  private:
+private:
     static SettingsValues s_values;
     static bool s_stored;
 };

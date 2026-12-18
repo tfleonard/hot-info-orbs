@@ -87,7 +87,6 @@ private:
     time_t m_lastUtc{-1}; // the second the fields were built for
 
     bool m_format24hour{Settings::get().h24};
-
 };
 
 #endif

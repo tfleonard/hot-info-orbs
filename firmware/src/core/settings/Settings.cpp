@@ -31,6 +31,20 @@ SettingsValues Settings::defaults() {
 #else
     d.tickers = "";
 #endif
+
+// tfl
+#ifdef HAM_BAND_FILTER
+    d.hambands = HAM_BAND_FILTER;
+#else
+    d.hambands = "";
+#endif
+#ifdef HAM_MODE_FILTER
+    d.hammodes = HAM_MODE_FILTER;
+#else
+    d.hammodes = "";
+#endif
+    //
+
     d.wxloc = WEATHER_LOCATION;
 #ifdef WEATHER_UNITS_METRIC
     d.wxmetric = true;
@@ -45,7 +59,7 @@ SettingsValues Settings::defaults() {
     d.tz = TIMEZONE_API_LOCATION;
     d.h24 = FORMAT_24_HOUR;
     d.ampm = SHOW_AM_PM_INDICATOR;
-    d.face = (int)DEFAULT_CLOCK;
+    d.face = (int) DEFAULT_CLOCK;
     d.clkcol = CLOCK_COLOR;
     d.shdcol = CLOCK_SHADOW_COLOR;
 #if defined(DIM_START_HOUR) && defined(DIM_END_HOUR)
@@ -167,6 +181,8 @@ void Settings::load() {
             v.host = p.getString("host", v.host.c_str()).c_str(); // added 2026-11-24 (issue #72); absent = the build's name
             v.cycle = p.getInt("cycle", v.cycle);
             v.tickers = p.getString("tickers", v.tickers.c_str()).c_str();
+            v.hambands = p.getString("bands", v.hambands.c_str()).c_str();
+            v.hammodes = p.getString("modes", v.hammodes.c_str()).c_str();
             v.wxloc = p.getString("wxloc", v.wxloc.c_str()).c_str();
             v.wxmetric = p.getBool("wxmetric", v.wxmetric);
             v.wxdark = p.getBool("wxdark", v.wxdark);
@@ -186,9 +202,9 @@ void Settings::load() {
             v.offendm = sv::storedMinutes(p.isKey("offendm"), p.getInt("offendm", -1), p.getInt("offend", v.offendm / 60));
             v.invert = p.getBool("invert", v.invert);
             v.booteyes = p.getBool("booteyes", v.booteyes); // added 2026-11; absent = default
-            v.lids = p.getInt("lids", v.lids);               // added 2026-11-10; absent = default
-            v.iris = p.getInt("iris", v.iris);               // same
-            v.lashes = p.getBool("lashes", v.lashes);        // same
+            v.lids = p.getInt("lids", v.lids); // added 2026-11-10; absent = default
+            v.iris = p.getInt("iris", v.iris); // same
+            v.lashes = p.getBool("lashes", v.lashes); // same
             // Added after schema 1 without a bump: an absent key falls back
             // to the config.h default like every other key. Read in every
             // build since the token moved to the page (2026-11-09).
@@ -271,6 +287,10 @@ bool Settings::save(const SettingsValues &v) {
     // writes 0, so strings compare against their own length.
     bool ok = p.putInt("cycle", v.cycle) &&
               p.putString("tickers", v.tickers.c_str()) == v.tickers.size() &&
+              // tfl
+              p.putString("bands", v.hambands.c_str()) == v.hambands.size() &&
+              p.putString("modes", v.hammodes.c_str()) == v.hammodes.size() &&
+              //
               p.putString("wxloc", v.wxloc.c_str()) == v.wxloc.size() &&
               p.putBool("wxmetric", v.wxmetric) &&
               p.putBool("wxdark", v.wxdark) &&

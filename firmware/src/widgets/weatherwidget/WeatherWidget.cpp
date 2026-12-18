@@ -10,13 +10,15 @@
 // 4
 // factor out the text wrapping (there's a utils for that already, if that doesn't work, why not?)
 
+#include "WeatherWidget.h"
 #include "DeviceLogStore.h"
 #include "SunMoon.h"
-#include "WeatherWidget.h"
 #include "icons.h"
 
 #include "Settings.h"
-
+// tfl
+#include "UtcTime.h"
+//
 WeatherWidget::WeatherWidget(ScreenManager &manager, WeatherSource *source) : Widget(manager), m_source(source) {
     m_mode = MODE_HIGHS;
     String label = m_source->label();
@@ -43,6 +45,9 @@ void WeatherWidget::middleTap() {
 
 void WeatherWidget::setup() {
     m_time = GlobalTime::getInstance();
+    // tfl
+    m_utctime = UtcTime::getInstance();
+    //
     m_screenMode = Settings::get().wxdark ? Dark : Light;
     configureColors();
 }
@@ -129,11 +134,22 @@ void WeatherWidget::displayClock(int displayIndex) {
         m_manager.drawClockTime("--", "--", center, clockY, 66);
         return;
     }
+
+// tfl
+#if 1
     m_manager.drawCenterString(m_time->getDayAndMonth(), center, dateY, 18);
     const String weekDay = m_time->getWeekday();
     m_manager.drawCenterString(weekDay, center, dayOfWeekY, 22);
 
     m_manager.drawClockTime(m_time->getHourPadded(), m_time->getMinutePadded(), center, clockY, 66);
+#else
+    m_manager.drawCenterString(m_utctime->getDayAndMonth(), center, dateY, 18);
+    const String weekDay = m_utctime->getWeekday();
+    m_manager.drawCenterString(weekDay, center, dayOfWeekY, 22);
+
+    m_manager.drawClockTime(m_utctime->getHourPadded(), m_utctime->getMinutePadded(), center, clockY, 66);
+#endif
+    //
 }
 
 // Write an image to the screen from a hex array.
@@ -196,7 +212,7 @@ void WeatherWidget::sunMoon(int displayIndex) {
         m_manager.drawCenterString(("Sunrise " + rise).c_str(), center, 30, 17);
         m_manager.drawCenterString(("Sunset " + set).c_str(), center, 52, 17);
     }
-    int64_t utc = (int64_t)m_time->getUnixEpoch() - offset; // getUnixEpoch() is local-shifted
+    int64_t utc = (int64_t) m_time->getUnixEpoch() - offset; // getUnixEpoch() is local-shifted
     drawMoon(center, 202, 20, moonAgeDays(utc));
 }
 
@@ -207,9 +223,9 @@ void WeatherWidget::drawMoon(int cx, int cy, int r, double ageDays) {
     const uint32_t dark = 0x39E7, lit = 0xFFF6; // gray, pale yellow
     m_manager.fillCircle(cx, cy, r, dark);
     for (int dy = -r; dy <= r; dy++) {
-        double w = std::sqrt((double)(r * r - dy * dy)), x0, x1;
+        double w = std::sqrt((double) (r * r - dy * dy)), x0, x1;
         moonLitSpan(ageDays, w, x0, x1);
-        int a = (int)std::lround(x0), b = (int)std::lround(x1);
+        int a = (int) std::lround(x0), b = (int) std::lround(x1);
         if (b > a) {
             m_manager.fillRect(cx + a, cy + dy, b - a, 1, lit);
         }
@@ -256,7 +272,7 @@ void WeatherWidget::weatherText(int displayIndex) {
     if (message.indexOf('\n') >= 0) {
         // Already laid out one line per reading (Tempest's station readings)
         int start = 0;
-        for (int i = 0; i < 4 && start < (int)message.length(); i++) {
+        for (int i = 0; i < 4 && start < (int) message.length(); i++) {
             int nl = message.indexOf('\n', start);
             messageArr[i] = message.substring(start, nl < 0 ? message.length() : nl);
             start = nl < 0 ? message.length() : nl + 1;

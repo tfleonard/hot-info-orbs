@@ -36,5 +36,14 @@ extern const byte cloudsB_start[] asm("_binary_images_WeatherWidget_dark_cloudsB
 extern const byte cloudsB_end[] asm("_binary_images_WeatherWidget_dark_cloudsB_jpg_end");
 extern const byte logo_start[] asm("_binary_images_logo_jpg_start");
 extern const byte logo_end[] asm("_binary_images_logo_jpg_end");
+// HamWidget background images
+extern const byte solarflareD_start[] asm("_binary_images_HamWidget_dark_solarflareD_jpg_start");
+extern const byte solarflareD_end[] asm("_binary_images_HamWidget_dark_solarflareD_jpg_end");
+extern const byte solarflareL_start[] asm("_binary_images_HamWidget_light_solarflareL_jpg_start");
+extern const byte solarflareL_end[] asm("_binary_images_HamWidget_light_solarflareL_jpg_end");
+extern const byte dxspotsD_start[] asm("_binary_images_HamWidget_dark_dxspotsD_jpg_start");
+extern const byte dxspotsD_end[] asm("_binary_images_HamWidget_dark_dxspotsD_jpg_end");
+extern const byte dxspotsL_start[] asm("_binary_images_HamWidget_light_dxspotsL_jpg_start");
+extern const byte dxspotsL_end[] asm("_binary_images_HamWidget_light_dxspotsL_jpg_end");
 
 #endif

@@ -1,10 +1,11 @@
 #ifndef WEATHERWIDGET_H
 #define WEATHERWIDGET_H
 
-#include "GlobalTime.h"
 #include "DeviceLog.h"
-#include "StalePolicy.h"
+#include "GlobalTime.h"
 #include "NoData.h"
+#include "StalePolicy.h"
+#include "UtcTime.h"
 #include "Utils.h"
 #include "WeatherDataModel.h"
 #include "WeatherSource.h"
@@ -47,6 +48,9 @@ private:
     void configureColors();
 
     GlobalTime *m_time;
+    // tfl
+    UtcTime *m_utctime;
+    //
     int8_t m_mode;
 
     ScreenMode m_screenMode = Dark;
