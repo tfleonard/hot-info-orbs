@@ -94,7 +94,7 @@ void HamWidget::update(bool force) {
                 ok = getSolarData(model);
             }
         }
-        displaySolar(1);
+        //        displaySolar(1);
         ok = getSpotData(model);
         if (force) {
             int retry = 0;
@@ -102,7 +102,7 @@ void HamWidget::update(bool force) {
                 ok = getSpotData(model);
             }
         }
-        displaySpot(2, 3);
+        //        displaySpot(2, 3);
         setBusy(false);
         m_HamDelayPrev = millis();
         m_fresh.attempt(m_HamDelayPrev, ok, m_HamDelay); // a failed fetch keeps the old data on screen
@@ -250,7 +250,7 @@ bool HamWidget::getSolarData(HamDataModel &hamdata) {
             hamdata.setMagField(doc["geomagneticField"].as<String>());
             hamdata.setSunSpots(doc["sunspotNumber"].as<String>());
             applied = true;
-
+            hamdata.setSolarChangedStatus(true);
             Serial.println("HamWidget.getSolarData: success");
 
         } else {
@@ -339,7 +339,7 @@ bool HamWidget::getSpotData(HamDataModel &data) {
             }
             data.setNumSpots(indx);
             applied = true;
-
+            data.setSpotsChanged(true);
             Serial.println("HamWidget.getSpotsData: success");
 
         } else {
