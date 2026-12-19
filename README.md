@@ -1,55 +1,17 @@
 # HOT Info Orbs
 
-![HOT Info Orbs in the enclosure, angled front view: Fusion render of the current design, not a photo](docs/images/master_assembly_angled.png)
+This repo is a branch of the https://github.com/scottdube/hot-info-orbs hot-inf-orbs github project.
 
-## Quick start: no software to install on your PC
+This branch adds a Ham Radio Widget which displays the Time in UTC on the first orb, solar
+activity on the second orb and the 15 latest dx spots on orbs 3 thru 5.  The built in web server
+allows the dx spots data to be filtered by band and mode.
 
-About 10 minutes. You need the built orbs, a **USB-C data cable** (many cheap
-cables carry power only), a computer with **Google Chrome or Microsoft Edge**
-(Safari and Firefox cannot talk to USB devices), and a **2.4 GHz** WiFi
-network.
+To download, go to the hot-info-orbs project, download, and install the project firmware.
+Once it is working, come back here and download the firmwware.bin file from the release 
+directory.  Follow the instructions on 
+the hot-info-orbs project for the wifi (ota) install.  Here is a copy of these install
+instructions for reference:
 
-1. Download the firmware, **[`info_orbs_fw_combo.bin`](https://github.com/scottdube/hot-info-orbs/releases/latest/download/info_orbs_fw_combo.bin)**
-   (click it; it goes to your Downloads folder). It is also on the
-   [firmware release page](https://github.com/scottdube/hot-info-orbs/releases/latest)
-   under **Assets**, with its checksum.
-2. In Chrome or Edge, open
-   **[ESPConnect](https://thelastoutpostworkshop.github.io/ESPConnect/)**.
-3. Plug the orbs into the computer with the USB cable. Click **Connect** (top
-   left), pick the port that appeared when you plugged in, and click
-   **Connect** in that box. On a Mac it is usually *USB JTAG/serial debug
-   unit*; on Windows, *USB Serial Device (COM3)* or another COM number.
-4. In the left column click **Flash Tools**. Under **Flash Firmware**:
-   - **Firmware binary (.bin):** choose `info_orbs_fw_combo.bin`
-   - **Flash offset:** `0x0`
-   - click **Flash firmware** and wait for it to finish.
-5. Unplug the USB cable and plug it back in. The orbs restart.
-6. **WiFi:** orb 5 shows a network named `Info-Orbs_` and two
-   characters. Join it on a phone; a setup page opens (if not, browse to
-   `http://192.168.4.1`). Pick your home WiFi and type its password.
-7. **Your free weather key and time zone:** the orbs show their **IP
-   address** when they join your WiFi. On a phone or computer on the same
-   WiFi, browse to `http://<that address>/settings`. Its first section is
-   **API keys**: paste a [Visual Crossing](https://www.visualcrossing.com/sign-up)
-   key, free and about a minute to get. Under **Time zone and location**,
-   pick your time zone from the list (it starts on New York; daylight saving
-   is automatic) and set your weather town, then press **Save and restart**.
-   Until the key is in, the weather page stays empty; the clock works without
-   it. Own a Tempest weather station? Its token goes under **API keys** too
-   ([details](docs/USER-GUIDE.md#weather-from-your-own-tempest-stations)).
-
-**Connect finds no port?** Put the XIAO in download mode: unplug, hold the
-**B** button on the XIAO, plug back in, let go, and click **Connect** again.
-Anything else: [Troubleshooting](docs/TROUBLESHOOTING.md).
-
-**Running? Next:** the [user guide](docs/USER-GUIDE.md) covers the buttons,
-the pages, the settings page and what the orbs do when WiFi drops.
-
-## Updating later: over WiFi, no cable
-
-After the first install, new versions go in over WiFi with a second, smaller
-file, `firmware.bin`. It replaces only the software and keeps your WiFi, key,
-settings and start-up picture.
 
 1. Download **[`firmware.bin`](https://github.com/scottdube/hot-info-orbs/releases/latest/download/firmware.bin)**.
 2. On a phone or computer on the same WiFi, browse to
